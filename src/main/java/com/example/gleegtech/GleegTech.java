@@ -65,9 +65,11 @@ public class GleegTech {
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
-        ModRecipes.register();
+        // RecipeSorter MUST be registered before any recipe of that type is added to the
+        // crafting manager (ModRecipes does exactly that), otherwise Forge throws.
         RecipeSorter.register(MODID + ":broken_machine", BrokenMachineRecipe.class,
-                RecipeSorter.Category.UNKNOWN, "");
+                RecipeSorter.Category.SHAPELESS, "after:minecraft:shapeless");
+        ModRecipes.register();
         GameRegistry.registerWorldGenerator(new WorldGenPissLake(), 3);
         MinecraftForge.EVENT_BUS.register(new BucketHandler());
         MinecraftForge.EVENT_BUS.register(new BrokenMachineHandler());

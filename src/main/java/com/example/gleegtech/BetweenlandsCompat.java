@@ -7,6 +7,7 @@ import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.registry.GameRegistry;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockSapling;
+import net.minecraft.block.material.Material;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -105,18 +106,48 @@ public class BetweenlandsCompat {
             }
         }
 
-        // 2. Расчищаем полный габарит генератора WorldGenWeedWoodPortalTree (радиус 8, высота 22)
+        // 2. Расчищаем полный габарит генератора WorldGenWeedWoodPortalTree (радиус 8, высота 22).
+        // Удаляем только "безопасные" блоки: жидкости, листву, траву и т.п. Ни инвентари/механизмы,
+        // ни бедрок/барьеры/командные блоки, ни чужие постройки не пострадают.
         int maxY = Math.min(world.getHeight() - 1, cy + 22);
         for (int y = cy; y <= maxY; y++) {
             for (int dx = -8; dx <= 8; dx++) {
                 for (int dz = -8; dz <= 8; dz++) {
-                    Block b = world.getBlock(cx + dx, y, cz + dz);
-                    if (b != null && b != Blocks.air && b.getBlockHardness(world, cx + dx, y, cz + dz) >= 0) {
-                        world.setBlockToAir(cx + dx, y, cz + dz);
+                    int bx = cx + dx, bz = cz + dz;
+                    Block b = world.getBlock(bx, y, bz);
+                    if (b == null || b == Blocks.air) {
+                        continue;
                     }
+                    if (!isSafeToClear(b, world, bx, y, bz)) {
+                        continue;
+                    }
+                    world.setBlockToAir(bx, y, bz);
                 }
             }
         }
+    }
+
+    /**
+     * Only trivially replaceable blocks are cleared for the tree volume. Anything that may hold
+     * player data (tile entities), anything unbreakable (bedrock-like, negative hardness) and any
+     * non-plant/non-fluid structural block is left alone; the tree generator / fallback portal will
+     * simply fail gracefully instead of destroying builds.
+     */
+    private static boolean isSafeToClear(Block b, World world, int x, int y, int z) {
+        if (b.hasTileEntity(world.getBlockMetadata(x, y, z))) {
+            return false;
+        }
+        if (b.getBlockHardness(world, x, y, z) < 0) {
+            return false;
+        }
+        Material m = b.getMaterial();
+        if (m == Material.water || m == Material.lava || m == Material.snow || m == Material.craftedSnow
+                || m == Material.plants || m == Material.vine || m == Material.web || m == Material.circuits) {
+            return true;
+        }
+        return b == Blocks.leaves || b == Blocks.leaves2 || b == Blocks.tallgrass || b == Blocks.deadbush
+                || b == Blocks.double_plant || b == Blocks.yellow_flower || b == Blocks.red_flower
+                || b == Blocks.reeds || b == Blocks.cactus;
     }
 
     private static Block findFirstBlock(String... names) {

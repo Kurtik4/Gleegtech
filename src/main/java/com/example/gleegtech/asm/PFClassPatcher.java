@@ -87,6 +87,7 @@ public final class PFClassPatcher {
             case 10: // Methodref
             case 11: // InterfaceMethodref
             case 12: // NameAndType
+            case 17: // Dynamic (Java 11+; same 2-index layout as InvokeDynamic)
             case 18: // InvokeDynamic
                 copy(din, out, 4);
                 break;
@@ -100,8 +101,16 @@ public final class PFClassPatcher {
             case 16: // MethodType
                 copy(din, out, 2);
                 break;
+            case 14: // String Constant (Java 10+; one index + one byte of flags)
             case 15: // MethodHandle
                 copy(din, out, 3);
+                break;
+            case 13: // Integer Constant (Java 10+; four raw bytes)
+                copy(din, out, 4);
+                break;
+            case 19: // Module (Java 9+)
+            case 20: // Package (Java 9+)
+                copy(din, out, 1);
                 break;
             default:
                 throw new IOException("Unknown constant pool tag " + tag + " at index " + i);
