@@ -12,6 +12,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.world.World;
 import net.minecraftforge.event.entity.player.FillBucketEvent;
+import net.minecraftforge.fluids.FluidContainerRegistry;
 
 /** Lets an empty bucket scoop up a piss, liquid shit or tarantula yolk source block. */
 public class BucketHandler {
@@ -20,6 +21,11 @@ public class BucketHandler {
     public void onFillBucket(FillBucketEvent event) {
         // only react to the plain empty bucket
         if (event.current == null || event.current.getItem() != Items.bucket) {
+            return;
+        }
+        // FluidContainerRegistry already handles our registered buckets (see ModFluids.registerContainers);
+        // this handler is only a fallback for source blocks the registry check misses (e.g. flowing states).
+        if (FluidContainerRegistry.fillFluidContainer(null, event.current) != null) {
             return;
         }
         ItemStack result = tryFill(event);

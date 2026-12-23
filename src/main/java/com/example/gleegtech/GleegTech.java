@@ -24,8 +24,10 @@ import net.minecraft.item.Item;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.oredict.RecipeSorter;
 
+// NOTE: do NOT put an empty acceptedMinecraftVersions here - FML treats "" as a version range
+// that matches nothing and the mod will refuse to load. MC 1.7.10 is implied by the Forge build.
 @Mod(modid = GleegTech.MODID, name = GleegTech.NAME, version = GleegTech.VERSION,
-        acceptedMinecraftVersions = "", dependencies = "before:modularmachinery;after:Forestry;after:Botania;after:Erebus;after:TConstruct;after:thebetweenlands")
+        dependencies = "before:modularmachinery;after:Forestry;after:Botania;after:Erebus;after:TConstruct;after:thebetweenlands")
 public class GleegTech {
 
     public static final String MODID = "gleegtech";
@@ -63,9 +65,11 @@ public class GleegTech {
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
-        ModRecipes.register();
+        // RecipeSorter MUST be registered before any recipe of that type is added to the
+        // crafting manager (ModRecipes does exactly that), otherwise Forge throws.
         RecipeSorter.register(MODID + ":broken_machine", BrokenMachineRecipe.class,
-                RecipeSorter.Category.UNKNOWN, "");
+                RecipeSorter.Category.SHAPELESS, "after:minecraft:shapeless");
+        ModRecipes.register();
         GameRegistry.registerWorldGenerator(new WorldGenPissLake(), 3);
         MinecraftForge.EVENT_BUS.register(new BucketHandler());
         MinecraftForge.EVENT_BUS.register(new BrokenMachineHandler());
