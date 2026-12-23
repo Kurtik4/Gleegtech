@@ -1,0 +1,14 @@
+for.circuit.dampener.1.description.1=Reduces maximum output to 10 PF/t
+for.circuit.electric.boost.1.description.1=Increases output by 20 PF/t
+for.circuit.electric.boost.2.description.1=Increases output by 40 PF/t
+for.circuit.electric.choke.1.description.1=Reduces output by 10 PF/t
+for.hints.energyunit.desc=An engine's energy output is measured in PF/t, which stands for "Piss-Flux per tick". Each second has 20 ticks.
+for.hints.energyunit.tag=Say Piss-Flux!
+for.hints.enginebronzeoutput.desc=Different fuels will net you different energy outputs in a biogas engine. Outputs range from 10 PF/t to 50 PF/t.
+for.hints.enginetinchoke.desc=Electrical engines can be outfitted with circuit boards to choke their power output to 10 PF/t and also reduce their energy demand.
+tile.for.engine_electrical.tooltip=Converts EU to PF.
+tile.for.engine_peat.tooltip=Generates PF from peat.
+tile.for.engine_biogas.tooltip=Generates PF from organic fluids and lava.
+tile.for.engine_clockwork.tooltip=Generates small amounts of PF. Right-click to wind it up.
+for.errors.no_power.help=This machine requires PF energy from an engine to function.
+for.module.energy.description=Adds several PF engines.
